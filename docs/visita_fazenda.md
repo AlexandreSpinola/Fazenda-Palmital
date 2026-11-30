@@ -121,7 +121,7 @@ com a realidade.
 - [ ] **Robô de ordenha:** dá para exportar a produção por vaca?
 
 ## C. Na volta
-- Copiar os resultados (kit atual do pen drive: `app\resultados`; notebook: `dados\resultados`) e
+- Copiar os resultados (kit: `app\dados\resultados`; notebook: `dados\resultados`) e
   os vídeos do pen drive para `dados/` no laboratório.
 - Rodar o `vacas-cocho contar-visitas` nos vídeos do dia da visita **aqui**,
   com os dois modelos, e comparar com o gabarito.
