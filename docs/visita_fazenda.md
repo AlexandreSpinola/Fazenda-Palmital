@@ -26,7 +26,7 @@ O notebook tem RTX 3050 e 24 GB de RAM.
 2. **Python 3.14:** `winget install Python.Python.3.14`
 3. **Código pelo git**, numa pasta nova (ex. `C:\Fazenda`):
    ```powershell
-   git clone -b reestruturacao-pipeline https://github.com/AlexandreSpinola/Fazenda-Palmital.git
+   git clone https://github.com/AlexandreSpinola/Fazenda-Palmital.git
    ```
    **Do pen drive (`D:\Fazenda\`)**, copie:
    - `para_notebook\yoloe-vaca.pt` → `Fazenda-Palmital\modelos\`
