@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vacas-cocho"
+version = "0.2.0"
+description = "Visao computacional para medir as visitas das vacas ao cocho (GEDAI / Fazenda Palmital)"
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{ name = "Alexandre Spinola" }]
+# O PyTorch NAO esta aqui de proposito: instale-o antes, com a versao certa
+# para o computador (CUDA para placa NVIDIA, CPU no kit do pen drive).
+# Ver README > Instalacao.
+dependencies = [
+    "ultralytics==8.4.183",
+    "opencv-python==5.0.0.93",
+    "av==19.0.2",
+    "numpy==2.5.2",
+    "tqdm==4.70.1",
+    "lap==0.5.14",      # usado pelo rastreador (ByteTrack)
+    "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+cvat = ["cvat-sdk==2.80.0"]   # mesma versao do servidor CVAT
+dev = ["pytest>=8", "pyflakes>=3", "markdown>=3"]
+
+[project.scripts]
+vacas-cocho = "vacas_cocho.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,31 +1,29 @@
-# Ambiente virtual
+# Python
 venv/
+.venv/
 __pycache__/
 *.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
 
-# Modelos e vídeos pesados
+# Pesos de modelos (grandes; ver modelos/README.md)
 *.pt
 *.ts
 *.onnx
+
+# Dados (videos, lotes, resultados; ver dados/README.md)
+dados/*
+!dados/README.md
 *.dav
 *.mp4
 *.avi
 *.mkv
-
-# Dados (muito grandes para o git)
-gravações/
-lotes/
-resultados/
-runs/
-datasets/
 *.zip
 
-# Pastas do fluxo antigo (ver legado/)
-frames/
-frames_anotacao_v2/
-lote_cvat/
-dataset_v2/
-CVAT jobs/
+# Saidas do Ultralytics
+runs/
 
 # Jupyter
 .ipynb_checkpoints/

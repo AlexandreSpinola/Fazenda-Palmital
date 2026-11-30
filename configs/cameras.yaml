@@ -1,0 +1,15 @@
+# Configuracao por camera.
+#   canal_rtsp: o "channel=" da URL RTSP do NVR para esta camera
+#   linha:      altura da barra do cocho, em fracao da altura da imagem
+#               (conferir com: vacas-cocho testar-camera <URL>)
+# Cameras que nao estao listadas usam os valores de "padrao".
+padrao:
+  linha: 0.40
+
+cameras:
+  ch00:
+    canal_rtsp: 1
+    linha: 0.40
+  ch01:
+    canal_rtsp: 2
+    linha: 0.40

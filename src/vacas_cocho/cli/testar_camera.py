@@ -1,19 +1,22 @@
 """
 Testa a conexao com as cameras (RTSP) e salva uma foto de cada uma, com
-linhas de referencia para conferir a altura da barra do cocho (o --linha
-do contar_visitas.py; a barra estava em 0.40 nas cameras ch00 e ch01).
+linhas de referencia para conferir a altura da barra do cocho (o 'linha' de
+configs/cameras.yaml; a barra estava em 0.40 nas cameras ch00 e ch01).
 
 Uso:
-    python testar_camera.py "rtsp://admin:SENHA@192.168.10.66:554/cam/realmonitor?channel=1&subtype=1" [outra URL ...]
+    vacas-cocho testar-camera "rtsp://admin:SENHA@192.168.10.66:554/cam/realmonitor?channel=1&subtype=1" [outra URL ...]
 """
+import argparse
 import sys
 from datetime import datetime
+from pathlib import Path
 
 import av
 import av.error
 import cv2
 
-from comum import PASTA_PROJETO, info_video, ocultar_senha
+from ..config import RESULTADOS
+from ..video import info_video, ocultar_senha
 
 CORES = {0.30: (255, 0, 0), 0.35: (0, 255, 0), 0.40: (0, 0, 255), 0.45: (0, 255, 255), 0.50: (255, 0, 255)}
 
@@ -39,12 +42,14 @@ def testar(url, pasta):
     return True
 
 
-def main():
-    if len(sys.argv) < 2:
-        sys.exit(__doc__)
-    pasta = PASTA_PROJETO / "resultados"
-    pasta.mkdir(exist_ok=True)
-    resultados = [testar(url, pasta) for url in sys.argv[1:]]
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="vacas-cocho testar-camera", description=__doc__.split("\n\n")[0])
+    p.add_argument("urls", nargs="+", help="URLs rtsp:// das cameras (ou arquivos de video)")
+    p.add_argument("--saida", default=str(RESULTADOS), help="pasta das fotos (padrao: dados/resultados)")
+    args = p.parse_args(argv)
+    pasta = Path(args.saida)
+    pasta.mkdir(parents=True, exist_ok=True)
+    resultados = [testar(url, pasta) for url in args.urls]
     sys.exit(0 if all(resultados) else 1)
 
 

@@ -7,7 +7,7 @@ Windows 10/11 (64 bits)**:
 - sem placa de vídeo;
 - sem senha de administrador.
 
-Os resultados ficam gravados **no próprio pen drive** (`app\resultados`).
+Os resultados ficam gravados **no próprio pen drive** (`app\dados\resultados`).
 
 > Se algo não funcionar no computador da fazenda, use o **notebook** (veja
 > `VISITA_FAZENDA.html`).
@@ -24,10 +24,10 @@ cronômetro. Leva de 1 a 5 minutos. Faça isso **antes** de mexer com as câmera
 ### 2. `2_TESTAR_CAMERAS.bat`: as câmeras respondem?
 O computador precisa estar na **rede da fazenda**, no mesmo roteador do NVR.
 - Pergunta o IP do NVR (Enter aceita `192.168.10.66`), o usuário (Enter aceita `admin`) e a **senha**.
-- Salva uma foto de cada câmera em `app\resultados` e abre a pasta.
+- Salva uma foto de cada câmera em `app\dados\resultados` e abre a pasta.
 - **Confira** na foto se a **linha vermelha (0.40)** passa sobre a barra do cocho.
-  Se a barra estiver em outra linha, anote o número. Se for o caso, posso
-  ajustar o `--linha` depois.
+  Se a barra estiver em outra linha, anote o número e ajuste a `linha` da
+  câmera em `app\configs\cameras.yaml` (abre no Bloco de Notas).
 
 ### 3. `3_CONTAR_AO_VIVO.bat`: contar visitas
 - Pergunta o acesso ao NVR e o modelo:
@@ -42,7 +42,7 @@ O computador precisa estar na **rede da fazenda**, no mesmo roteador do NVR.
 - Os CSVs são gravados **durante** a execução. Se o computador desligar, o que
   já foi medido não se perde.
 
-## O que sai em `app\resultados\<camera>_<data_hora>\`
+## O que sai em `app\dados\resultados\<camera>_<data_hora>\`
 | Arquivo | Conteúdo |
 |---|---|
 | `visitas.csv` | uma linha por visita: entrou, saiu, duração (min), posição no cocho |
@@ -60,8 +60,8 @@ O computador precisa estar na **rede da fazenda**, no mesmo roteador do NVR.
 | Muito lento (o horário na janela atrasa em relação ao relógio) | Use só o modelo 2 (da colega), que é ~7× mais leve |
 
 ## Conteúdo do pen drive
-- `python\`: Python 3.14 portátil com PyTorch (CPU), Ultralytics, OpenCV e PyAV
-- `app\`: os scripts (`contar_visitas.py`, `testar_camera.py`) e os modelos
+- `python\`: Python portátil com o programa (pacote `vacas_cocho`), PyTorch (CPU), Ultralytics, OpenCV e PyAV
+- `app\`: configurações (`configs\`), modelos (`modelos\`) e resultados (`dados\resultados\`)
 - `videos\`: 2 h de vídeo de 01/10/2026 (ch01, 5h–7h), para o teste do passo 1
 - `extras\vc_redist.x64.exe`: instalador oficial da Microsoft, caso falte DLL
 - `VISITA_FAZENDA.html`: o roteiro completo da visita (gabarito manual, pendências)

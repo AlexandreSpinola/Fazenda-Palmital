@@ -1,7 +1,7 @@
-# Roteiro — visita à fazenda (quinta, 12/11/2026)
+# Roteiro — visita à fazenda (01/12/2026)
 
 Objetivos:
-1. Rodar o `contar_visitas.py` **ao vivo** nas câmeras.
+1. Rodar o contador de visitas **ao vivo** nas câmeras.
 2. Montar um **gabarito manual** para medir a precisão do script e do modelo da colega.
 3. Trazer **mais vídeos** no pen drive.
 4. Levantar as pendências do projeto.
@@ -30,21 +30,21 @@ O notebook tem RTX 3050 e 24 GB de RAM.
    ```
    **Do pen drive (`D:\Fazenda\`)**, copie:
    - `para_notebook\yoloe-vaca.pt` → `Fazenda-Palmital\modelos\`
-   - `best.pt` (modelo da colega) → `Colega\best.pt`, ao lado de `Fazenda-Palmital`
-   - `KIT_FAZENDA\videos\...Ch.1...2026-10-01-05-00-23.mp4` (2 h de vídeo,
-     para o teste sem internet; **não renomeie**, porque o horário vem do nome)
+   - `best.pt` (modelo da colega) → `Fazenda-Palmital\modelos\colega.pt`
+   - `KIT_FAZENDA\videos\...Ch.1...2026-10-01-05-00-23.mp4` → `Fazenda-Palmital\dados\gravacoes\`
+     (2 h de vídeo para o teste sem internet; **não renomeie**, porque o horário vem do nome)
 4. **Ambiente** (na pasta acima de `Fazenda-Palmital`):
    ```powershell
    winget install Microsoft.VCRedist.2015+.x64
    py -3.14 -m venv venv
    venv\Scripts\python -m pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu130
-   venv\Scripts\python -m pip install -r Fazenda-Palmital\requirements.txt
+   venv\Scripts\python -m pip install -e Fazenda-Palmital
    venv\Scripts\python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"
    ```
-5. **Teste sem internet**, com um `.dav` copiado:
+5. **Teste sem internet**, com o vídeo copiado:
    ```powershell
    cd Fazenda-Palmital
-   ..\venv\Scripts\python contar_visitas.py "CAMINHO\VIDEO.dav" --inicio 05:30 --fim 05:40 --mostrar
+   ..\venv\Scripts\vacas-cocho contar-visitas "dados\gravacoes\192.168.10.66-Ch.1-VIP Intelbras-2026-10-01-05-00-23.mp4" --inicio 05:30 --fim 05:40 --mostrar
    ```
    Se o Windows bloquear alguma DLL ("política de Controle de Aplicativo"),
    anote qual é. É o Smart App Control, o mesmo que bloqueou o pandas aqui.
@@ -65,14 +65,17 @@ O notebook tem RTX 3050 e 24 GB de RAM.
 ### 2. Rodar ao vivo (1–2 h), as duas câmeras ao mesmo tempo
 Dois terminais:
 ```powershell
-..\venv\Scripts\python contar_visitas.py "rtsp://admin:SENHA@192.168.10.66:554/cam/realmonitor?channel=1&subtype=1" --camera ch00 --mostrar --recortes 30
-..\venv\Scripts\python contar_visitas.py "rtsp://admin:SENHA@192.168.10.66:554/cam/realmonitor?channel=2&subtype=1" --camera ch01 --mostrar --recortes 30
+..\venv\Scripts\vacas-cocho contar-visitas "rtsp://admin:SENHA@192.168.10.66:554/cam/realmonitor?channel=1&subtype=1" --camera ch00 --mostrar --recortes 30
+..\venv\Scripts\vacas-cocho contar-visitas "rtsp://admin:SENHA@192.168.10.66:554/cam/realmonitor?channel=2&subtype=1" --camera ch01 --mostrar --recortes 30
 ```
 - **Ctrl+C** encerra salvando tudo (os CSVs também são gravados durante a execução).
 - Confira na janela se a **linha vermelha** passa sobre a barra do cocho. Se
-  não passar, rode com outro `--linha` (ex. `--linha 0.38`).
+  não passar, rode com outro `--linha` (ex. `--linha 0.38`) e anote o valor
+  para `configs/cameras.yaml`.
 - Num terceiro terminal, se a GPU aguentar, rode o modelo da colega numa das
-  câmeras (`--modelo ..\Colega\best.pt --camera ch00_colega`).
+  câmeras (`--modelo modelos\colega.pt --camera ch00_colega`).
+- **Meça o upload da internet** (fast.com ou speedtest) em 2–3 horários: é o
+  dado que decide onde o modelo vai rodar (ver `docs/infraestrutura.md`).
 
 ### 3. Gabarito manual, durante a execução (o mais importante)
 Numa planilha ou papel, com o **relógio do notebook**:
@@ -107,7 +110,8 @@ com a realidade.
 
 ### 5. Levantar as pendências
 - [ ] **PC da fazenda:** processador, RAM, placa de vídeo, Windows (Home/Pro)
-- [ ] **Internet:** velocidade de **upload** (fast.com ou speedtest)
+- [ ] **Internet:** velocidade de **upload** (fast.com ou speedtest), em 2–3 horários
+- [ ] **Roteador da fazenda:** quem administra? Aceitaria um gateway/mini PC na rede? (decide laboratório × fazenda)
 - [ ] **NVR:** quantos dias de gravação ele guarda (menu de armazenamento)
 - [ ] **14 câmeras novas:** onde vão ficar? As áreas vão se sobrepor? Fotos do cocho inteiro
 - [ ] **Porteira com RFID:** dá para exportar o log (vaca + horário)? Quem
@@ -117,7 +121,9 @@ com a realidade.
 - [ ] **Robô de ordenha:** dá para exportar a produção por vaca?
 
 ## C. Na volta
-- Copiar `resultados/` do notebook e os vídeos do pen drive para o laboratório.
-- Rodar o `contar_visitas.py` nos vídeos do dia da visita **aqui**, com os dois
-  modelos, e comparar com o gabarito.
-- Gerar o `lote_002` com os vídeos novos e enviar ao CVAT.
+- Copiar os resultados (kit atual do pen drive: `app\resultados`; notebook: `dados\resultados`) e
+  os vídeos do pen drive para `dados/` no laboratório.
+- Rodar o `vacas-cocho contar-visitas` nos vídeos do dia da visita **aqui**,
+  com os dois modelos, e comparar com o gabarito.
+- Gerar o `lote_002` com os vídeos novos e enviar ao CVAT (`gerar-lote` / `enviar-lote`).
+- Com o upload medido, fechar a recomendação de `docs/infraestrutura.md`.

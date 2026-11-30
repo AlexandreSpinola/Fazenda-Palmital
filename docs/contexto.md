@@ -2,9 +2,9 @@
 
 Documento de contexto: **o problema, os fatos levantados, as decisões de
 arquitetura e o porquê de cada uma**. O passo a passo de uso está no
-[README.md](README.md). Atualize este arquivo quando uma decisão mudar.
+[README.md](../README.md). Atualize este arquivo quando uma decisão mudar.
 
-_Última revisão: 10/11/2026._
+_Última revisão: 30/11/2026._
 
 ---
 
@@ -99,7 +99,7 @@ referência que ligue a aparência ao número. Opções, da melhor para a pior:
 |---|---|---|---|
 | 0 | Ambiente + gerador de lotes pré-anotados + CVAT local + acesso remoto | — | ✅ feito |
 | 1 | Segmentador de vacas treinado (fine-tuning) + **ocupação do cocho** | não | 🔄 ocupação já funciona com o YOLOE; falta anotar o lote 001 e treinar |
-| 2 | Rastreamento + regra "no cocho" → **visitas anônimas** (início, fim, duração) | não | 🔄 v0 em `contar_visitas.py`; falta validar contra contagem manual |
+| 2 | Rastreamento + regra "no cocho" → **visitas anônimas** (início, fim, duração) | não | 🔄 v0 em `vacas-cocho contar-visitas`; falta validar contra contagem manual |
 | 3 | Embeddings + clusters + galeria → **visitas por vaca** | sim | ⏳ |
 | 4 | Validação offline contra anotação humana (~2h de visitas reais) | sim | ⏳ |
 | 5 | **Implantação ao vivo na fazenda** (RTSP, PC da fazenda, envio diário de resumo) | sim | ⏳ |
@@ -107,11 +107,11 @@ referência que ligue a aparência ao número. Opções, da melhor para a pior:
 
 ## 5. Achados (novembro/2026)
 
-- **Modelo da colega** (`../Colega/best.pt`): YOLO11n de **detecção**, 1 classe,
+- **Modelo da colega** (`modelos/colega.pt`): YOLO11n de **detecção**, 1 classe,
   ~100 vacas anotadas de poucos minutos de 27/07. O mAP de 0,99 do treino é
   inflado, porque a validação usou frames quase iguais aos do treino. Em 01/10
   (dia que ele nunca viu) ele detecta bem, mas **duplica caixas** de vacas
-  parciais. No `contar_visitas.py`, o tempo total de cocho ficou igual ao do
+  parciais. No `contar-visitas`, o tempo total de cocho ficou igual ao do
   YOLOE (279 vs 273 min-vaca), mas com mais visitas fragmentadas (38 vs 29).
 - **Catálogo de identidade:** os zips `Frames-*.zip` e `Vacas-*.zip` (na pasta
   `Fazenda`) têm **31 vacas com nome × 3 posições** (esquerda/centro/direita),
@@ -125,6 +125,14 @@ referência que ligue a aparência ao número. Opções, da melhor para a pior:
   refeições (`--tolerancia`)? Combinar com o orientador.
 - **Windows Smart App Control** bloqueou DLLs do pandas nesta máquina. Pode
   bloquear bibliotecas no notebook ou no PC da fazenda; os scripts evitam o pandas.
+- **Travamento ao fechar vídeo (corrigido em 30/11):** silenciar o ffmpeg com
+  `av.logging.set_level(PANIC)` instala um callback em Python. Com os milhares
+  de avisos do HEVC do NVR, fechar um vídeo no meio da leitura (`--fim`,
+  tecla q, reconexão do RTSP) causava **deadlock**. O certo é
+  `set_level(None)`. Há um teste automático para isso.
+- **PyAV 19.0.0/19.0.1 foram retiradas do PyPI** (corrupção de memória ao
+  decodificar áudio). Não nos afeta, porque só decodificamos vídeo, mas o
+  projeto usa a 19.0.2.
 
 ## 6. Perguntas em aberto
 

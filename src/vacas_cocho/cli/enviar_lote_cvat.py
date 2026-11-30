@@ -1,14 +1,15 @@
 """
-Envia um lote gerado pelo gerar_lote_cvat.py para o CVAT local:
-cria (se preciso) o projeto com o rotulo 'vaca', cria a task com as imagens,
-importa as pre-anotacoes e divide em jobs (opcionalmente ja atribuidos).
+Envia um lote gerado pelo `gerar-lote` para o CVAT local: cria (se preciso) o
+projeto com o rotulo 'vaca', cria a task com as imagens, importa as
+pre-anotacoes e divide em jobs (opcionalmente ja atribuidos aos bolsistas).
 
 Credenciais: variaveis de ambiente CVAT_USUARIO e CVAT_SENHA; se nao
-existirem, o script pergunta (a senha nao aparece na tela).
+existirem, o comando pergunta (a senha nao aparece na tela).
+Requer o extra 'cvat':  pip install -e .[cvat]
 
 Uso:
-    python enviar_lote_cvat.py lotes\\lote_001
-    python enviar_lote_cvat.py lotes\\lote_001 --frames-por-job 50 --responsaveis aluno1,aluno2
+    vacas-cocho enviar-lote dados\\lotes\\lote_001
+    vacas-cocho enviar-lote dados\\lotes\\lote_001 --frames-por-job 50 --responsaveis aluno1,aluno2
 """
 import argparse
 import getpass
@@ -16,12 +17,10 @@ import os
 import sys
 from pathlib import Path
 
-from cvat_sdk import make_client
-from cvat_sdk.core.proxies.tasks import ResourceType
+from ..anotacao import ROTULO
 
 HOST_PADRAO = "http://100.84.211.55:8080"
 PROJETO_PADRAO = "Vacas no cocho"
-ROTULO = "vaca"
 FORMATO_ANOTACOES = "CVAT 1.1"
 
 
@@ -41,21 +40,30 @@ def buscar_usuarios(client, nomes):
     faltando = [n for n in nomes if n not in por_nome]
     if faltando:
         sys.exit("Usuario(s) nao encontrado(s) no CVAT: " + ", ".join(faltando)
-                 + "\n(o estudante precisa ter criado a conta antes)")
+                 + "\n(o bolsista precisa ter criado a conta antes)")
     return [por_nome[n] for n in nomes]
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+def criar_parser():
+    p = argparse.ArgumentParser(prog="vacas-cocho enviar-lote", description=__doc__.split("\n\n")[0])
     p.add_argument("lote", help="pasta do lote (contem imagens/ e anotacoes_cvat.zip)")
     p.add_argument("--nome", help="nome da task (padrao: nome da pasta do lote)")
     p.add_argument("--projeto", default=PROJETO_PADRAO)
     p.add_argument("--frames-por-job", type=int, default=50,
-                   help="imagens por job; cada job e uma unidade de trabalho de um estudante (padrao 50)")
+                   help="imagens por job; cada job e uma unidade de trabalho de um bolsista (padrao 50)")
     p.add_argument("--responsaveis", default="",
                    help="usuarios do CVAT separados por virgula; os jobs sao distribuidos em rodizio")
     p.add_argument("--host", default=os.environ.get("CVAT_HOST_URL", HOST_PADRAO))
-    args = p.parse_args()
+    return p
+
+
+def main(argv=None):
+    args = criar_parser().parse_args(argv)
+    try:
+        from cvat_sdk import make_client
+        from cvat_sdk.core.proxies.tasks import ResourceType
+    except ImportError:
+        sys.exit("O SDK do CVAT nao esta instalado. Rode: pip install -e .[cvat]")
 
     lote = Path(args.lote)
     imagens = sorted((lote / "imagens").glob("*.jpg"))
