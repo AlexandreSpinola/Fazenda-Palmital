@@ -72,7 +72,10 @@ Copy-Item "$PSScriptRoot\*.bat" "$Destino\"
 
 # 5. Cache .pyc (1a execucao rapida) e teste de importacao com o Python do kit
 Write-Host "Pre-compilando..."
-& "$Destino\python\python.exe" -m compileall -q -j 0 "$Destino\python\Lib\site-packages" | Out-Null
+# unchecked-hash: o cache nao depende do horario dos arquivos. O FAT32 grava
+# horarios com resolucao de 2 s; com o modo padrao (por horario), copiar o
+# kit para o pen drive invalidava todo o cache e a 1a execucao levava >10 min.
+& "$Destino\python\python.exe" -m compileall -q -j 0 --invalidation-mode unchecked-hash "$Destino\python\Lib\site-packages" | Out-Null
 $env:VACAS_COCHO_RAIZ = "$Destino\app"
 & "$Destino\python\python.exe" -c "import torch, ultralytics, vacas_cocho.cli.contar_visitas; print('kit ok: torch', torch.__version__)"
 if ($LASTEXITCODE -ne 0) { throw "O kit nao importou corretamente" }

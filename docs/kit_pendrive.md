@@ -26,8 +26,11 @@ robocopy C:\temp\KIT_FAZENDA D:\KIT_FAZENDA /E /MT:8
 ```
 O script baixa o Python oficial (conferindo a assinatura), instala o PyTorch
 CPU e o pacote, copia as DLLs do Visual C++, configs, modelos e atalhos, gera
-os HTMLs e **pré-compila o Python**. Sem a pré-compilação, a 1ª execução a
-partir de um pen drive lento leva mais de 10 minutos. Monte no disco local e
+os HTMLs e **pré-compila o Python** no modo `unchecked-hash`. Sem a
+pré-compilação, a 1ª execução a partir de um pen drive lento leva mais de 10
+minutos. O modo `unchecked-hash` é obrigatório: o FAT32 arredonda o horário
+dos arquivos para 2 s, e o cache comum, validado pelo horário, seria
+descartado ao copiar o kit para o pen drive. Monte no disco local e
 só depois copie para o pen drive: ~26 mil arquivos pequenos são lentos de
 gravar em pen drive (~45 min no nosso, de 32 GB FAT32).
 
